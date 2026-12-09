@@ -3,50 +3,36 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PizzaioloDash - Download</title>
+  <title>PizzaioloDash - Arcade Game</title>
   <style>
-    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
-    .card { background: #1e293b; padding: 2rem; border-radius: 16px; max-width: 480px; width: 90%; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 20px; }
+    .card { background: #1e293b; padding: 2rem; border-radius: 16px; max-width: 600px; width: 100%; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
     h1 { margin-top: 0; color: #38bdf8; }
     .btn { display: block; background: #0284c7; color: white; text-decoration: none; padding: 14px 20px; border-radius: 10px; margin: 12px 0; font-weight: bold; transition: 0.2s; }
     .btn:hover { background: #0369a1; }
     .meta { font-size: 0.85rem; color: #94a3b8; margin-top: 1rem; }
+    .assets { margin: 20px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px; }
+    .assets img, .assets video { width: 100%; border-radius: 8px; }
   </style>
 </head>
 <body>
   <div class="card">
     <h1>PizzaioloDash</h1>
-    <p id="status">Caricamento ultima versione...</p>
-    <div id="downloads"></div>
-    <p class="meta" id="version"></p>
+    <p>Guida il tuo scooter, raccogli ingredienti e evita gli ostacoli in questo frenetico gioco arcade 2D!</p>
+    
+    <div class="assets">
+        <img src="assets/shot1.png" alt="Screenshot 1" onerror="this.src='assets/bg.jpg'">
+        <img src="assets/shot2.png" alt="Screenshot 2" onerror="this.src='assets/bg.png'">
+        <img src="assets/shot3.png" alt="Screenshot 3" onerror="this.src='assets/bg.jpg'">
+        <video src="assets/promo.mp4" controls muted></video>
+    </div>
+
+    <p id="status">Scarica le versioni disponibili:</p>
+    <div id="downloads">
+        <a class="btn" href="https://github.com/kml-converter/PizzaioloDash/releases/download/latest/PizzaioloDash-arm64.apk">Scarica arm64 (APK)</a>
+        <a class="btn" href="https://github.com/kml-converter/PizzaioloDash/releases/download/latest/PizzaioloDash-arm32.apk">Scarica arm32 (APK)</a>
+        <a class="btn" href="https://github.com/kml-converter/PizzaioloDash/releases/download/latest/PizzaioloDash-universal.apk">Scarica Universal (APK)</a>
+    </div>
   </div>
-
-  <script>
-    const owner = "kml-converter";
-    const repo = "PizzaioloDash";
-
-    fetch(`https://api.github.com/repos/${owner}/${repo}/releases/latest`)
-      .then(r => { if (!r.ok) throw new Error("Nessuna build ancora disponibile"); return r.json(); })
-      .then(release => {
-        document.getElementById("status").textContent = "Seleziona il pacchetto da scaricare:";
-        document.getElementById("version").textContent = `Versione: ${release.tag_name}`;
-        const box = document.getElementById("downloads");
-        if (!release.assets || release.assets.length === 0) {
-          box.innerHTML = "<p>Nessun file allegato a questa release.</p>";
-          return;
-        }
-        release.assets.forEach(asset => {
-          const a = document.createElement("a");
-          a.className = "btn";
-          a.href = asset.browser_download_url;
-          const mb = (asset.size / 1024 / 1024).toFixed(2);
-          a.textContent = `⬇ Scarica ${asset.name} (${mb > 0.01 ? mb + ' MB' : Math.round(asset.size/1024) + ' KB'})`;
-          box.appendChild(a);
-        });
-      })
-      .catch(err => {
-        document.getElementById("status").textContent = err.message;
-      });
-  </script>
 </body>
 </html>
