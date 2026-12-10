@@ -1,0 +1,43 @@
+{
+  "name": "PURPETTELLA",
+  "owner": "ingalflab",
+  "repo": "Purpettella",
+  "titleSuffix": "AlfLab",
+  "accent": "#38bdf8",
+  "accentDark": "#0284c7",
+  "icon": "icona.png",
+  "banner": "titolo.png",
+  "description": "Descrizione di Purpettella e delle sue funzionalità principali.",
+  "badges": [
+    "App Mobile",
+    "Android 7.0+"
+  ],
+  "features": [
+    {
+      "icon": "01",
+      "title": "Funzione principale",
+      "text": "Spiegazione breve del primo punto di forza."
+    },
+    {
+      "icon": "02",
+      "title": "Velocità e semplicità",
+      "text": "Spiegazione breve del secondo punto di forza."
+    },
+    {
+      "icon": "03",
+      "title": "Aggiornamenti continui",
+      "text": "Spiegazione breve del terzo punto di forza."
+    }
+  ],
+  "blocksTitle": "Dettagli e Note",
+  "blocks": [
+    {
+      "title": "Come funziona",
+      "text": "Indicazioni rapide su come usare Purpettella al primo avvio."
+    },
+    {
+      "title": "Installazione",
+      "text": "Scarica il pacchetto dalla release qui sopra e segui le istruzioni del tuo sistema."
+    }
+  ]
+}

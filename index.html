@@ -3,36 +3,806 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PizzaioloDash - Arcade Game</title>
+  <title>ARS-IMPERANDI | AlfLab</title>
+  <link id="favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='54' fill='%23fff' stroke='%236e56ff' stroke-width='8'/%3E%3Cg fill='none' stroke='%23ff2e55' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M28 48L20 60l8 12M92 48l8 12-8 12'/%3E%3Cpath d='M37 79L47 41l10 38M40.5 66h13M66 41v38h17'/%3E%3C/g%3E%3C/svg%3E">
   <style>
-    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 20px; }
-    .card { background: #1e293b; padding: 2rem; border-radius: 16px; max-width: 600px; width: 100%; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
-    h1 { margin-top: 0; color: #38bdf8; }
-    .btn { display: block; background: #0284c7; color: white; text-decoration: none; padding: 14px 20px; border-radius: 10px; margin: 12px 0; font-weight: bold; transition: 0.2s; }
-    .btn:hover { background: #0369a1; }
-    .meta { font-size: 0.85rem; color: #94a3b8; margin-top: 1rem; }
-    .assets { margin: 20px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px; }
-    .assets img, .assets video { width: 100%; border-radius: 8px; }
+    :root {
+      --bg: #0d1117;
+      --card: rgba(22, 27, 34, 0.86);
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --text: #f3f4f6;
+      --muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.2);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, var(--bg) 70%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 28px 16px;
+    }
+    .container { max-width: 820px; width: 100%; margin: auto 0; }
+    .hero, .box, .blocks-card, .media-card, .guide {
+      background: var(--card);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+    }
+    .hero {
+      border-top: 3px solid var(--accent);
+      border-radius: 22px;
+      padding: 34px 24px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Icona App con bagliore e rotazione al passaggio (stile XML Converter) */
+    .app-icon {
+      display: none;
+      width: 104px;
+      height: 104px;
+      object-fit: contain;
+      margin: 0 auto 18px;
+      border-radius: 22px;
+      filter: drop-shadow(0 0 16px color-mix(in srgb, var(--accent) 40%, transparent));
+      transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.4s ease;
+      cursor: pointer;
+    }
+    .app-icon:hover {
+      transform: scale(1.14) rotate(-6deg);
+      filter: drop-shadow(0 0 26px color-mix(in srgb, var(--accent) 75%, transparent));
+    }
+
+    .title-banner {
+      display: none;
+      max-width: 100%;
+      width: 480px;
+      height: auto;
+      margin: 0 auto 18px;
+      border-radius: 10px;
+      filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.75));
+    }
+    h1 { font-size: 2rem; letter-spacing: -0.02em; margin-bottom: 10px; }
+    .sub {
+      color: var(--muted);
+      font-size: 0.98rem;
+      line-height: 1.5;
+      max-width: 560px;
+      margin: 0 auto 20px;
+    }
+    .badges {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+    .badge {
+      background: rgba(0, 0, 0, 0.38);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .badge.v {
+      border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+      color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 14%, transparent);
+      font-weight: 600;
+    }
+
+    /* Area Download con Pulsanti Luminosi */
+    .dl-group { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .dl-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    .btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: #08121e;
+      text-decoration: none;
+      padding: 14px 20px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 1rem;
+      border: 1px solid transparent;
+      box-shadow: 0 4px 16px color-mix(in srgb, var(--accent) 25%, transparent);
+      transition: transform 0.2s ease, background 0.25s ease, box-shadow 0.25s ease, color 0.2s ease;
+    }
+    .btn-title {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-title svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+    .btn:hover:not(.off) {
+      background: #ffffff;
+      color: #08121e;
+      transform: translateY(-2px);
+      box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 65%, transparent), 0 6px 20px rgba(255, 255, 255, 0.25);
+    }
+    .btn.sec {
+      background: rgba(0, 0, 0, 0.42);
+      color: var(--text);
+      border: 1px solid var(--border);
+      box-shadow: none;
+      padding: 11px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .btn.sec:hover:not(.off) {
+      background: color-mix(in srgb, var(--accent) 16%, #0d1117);
+      border-color: var(--accent);
+      color: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 40%, transparent);
+    }
+    .btn small { font-size: 0.76rem; font-weight: 500; opacity: 0.85; }
+    .btn.off { opacity: 0.5; pointer-events: none; box-shadow: none; }
+
+    .meta { margin-top: 14px; font-size: 0.82rem; color: var(--muted); }
+    .links-row {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+      font-size: 0.85rem;
+    }
+    .links-row a { color: var(--muted); text-decoration: none; transition: color 0.2s; }
+    .links-row a:hover { color: var(--accent); }
+
+    /* Descrizione a blocchi (caricata da info.json) */
+    .features-grid {
+      display: none;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+    .box {
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .box-icon {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 14%, transparent);
+      border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .box h3 { color: var(--accent); font-size: 1.05rem; margin: 8px 0 6px; }
+    .box p { font-size: 0.9rem; color: var(--muted); line-height: 1.5; }
+
+    .blocks-card {
+      display: none;
+      margin-top: 20px;
+      border-radius: 18px;
+      padding: 24px;
+    }
+    .blocks-card h2 {
+      color: var(--accent);
+      font-size: 1.25rem;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    .blocks-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .block-item {
+      background: rgba(0, 0, 0, 0.35);
+      padding: 14px;
+      border-radius: 12px;
+      border-left: 3px solid var(--accent);
+    }
+    .block-item strong { color: #fff; display: block; margin-bottom: 4px; }
+
+    /* Sezione Media Automatica (Video + 3 Screenshot) */
+    .media-card {
+      display: none;
+      margin-top: 20px;
+      border-radius: 18px;
+      padding: 20px;
+    }
+    .media-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 14px;
+      text-align: center;
+    }
+    .video-wrap { display: none; margin-bottom: 14px; }
+    .video-wrap video {
+      width: 100%;
+      max-height: 440px;
+      border-radius: 12px;
+      background: #000;
+      border: 1px solid var(--border);
+      display: block;
+    }
+    .screens-grid {
+      display: none;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+    .scr-item {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: zoom-in;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .scr-item:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .scr-item img {
+      width: 100%;
+      max-height: 360px;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* Lightbox Zoom */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      backdrop-filter: blur(6px);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 95vw;
+      max-height: 90vh;
+      border-radius: 12px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+    }
+
+    /* Box guida automatica */
+    .guide {
+      display: none;
+      margin-top: 20px;
+      border-left: 3px solid var(--accent);
+      border-radius: 14px;
+      padding: 16px 18px;
+      font-size: 0.86rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .guide strong { color: var(--text); }
+
+    /* Footer Brand AlfLab */
+    footer {
+      margin-top: 24px;
+      padding-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+      text-decoration: none;
+      transition: opacity 0.2s ease;
+    }
+    .brand:hover { opacity: 0.88; }
+    .brand:hover .brand-name { color: var(--accent); }
+    .brand-text { text-align: left; line-height: 1.25; }
+    .brand-name { display: block; font-size: 0.95rem; font-weight: 700; transition: color 0.2s; }
+    .brand-slogan { display: block; font-size: 0.75rem; color: var(--muted); }
+    .footer-right { display: flex; align-items: center; gap: 12px; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>PizzaioloDash</h1>
-    <p>Guida il tuo scooter, raccogli ingredienti e evita gli ostacoli in questo frenetico gioco arcade 2D!</p>
-    
-    <div class="assets">
-        <img src="assets/shot1.png" alt="Screenshot 1" onerror="this.src='assets/bg.jpg'">
-        <img src="assets/shot2.png" alt="Screenshot 2" onerror="this.src='assets/bg.png'">
-        <img src="assets/shot3.png" alt="Screenshot 3" onerror="this.src='assets/bg.jpg'">
-        <video src="assets/promo.mp4" controls muted></video>
+  <div class="container">
+    <div class="hero">
+      <img id="app-icon" class="app-icon" alt="Icona progetto">
+      <img id="hero-banner" class="title-banner" alt="Banner progetto">
+      <h1 id="hero-title">ARS-IMPERANDI</h1>
+      <p class="sub" id="hero-sub">__DESCRIPTION__</p>
+
+      <div class="badges" id="badges">
+        <span id="vb" class="badge v">Verifica versione...</span>
+        <span class="badge" id="default-badge">🔓 Open Source</span>
+        <span class="badge" id="os-badge">📦 Release GitHub</span>
+      </div>
+
+      <div class="dl-group" id="downloads">
+        <a href="#" class="btn off"><span>⬇️ Caricamento pacchetti...</span></a>
+      </div>
+
+      <div id="mt" class="meta">Connessione al server in corso...</div>
+
+      <div class="links-row">
+        <a id="src-link" href="https://github.com/ingalflab/Ars-Imperandi" target="_blank" rel="noopener">Codice sorgente</a>
+        <span>•</span>
+        <a id="rel-link" href="https://github.com/ingalflab/Ars-Imperandi/releases" target="_blank" rel="noopener">Note di rilascio</a>
+        <span>•</span>
+        <a id="iss-link" href="https://github.com/ingalflab/Ars-Imperandi/issues" target="_blank" rel="noopener">Segnala un bug</a>
+      </div>
     </div>
 
-    <p id="status">Scarica le versioni disponibili:</p>
-    <div id="downloads">
-        <a class="btn" href="https://github.com/kml-converter/PizzaioloDash/releases/download/latest/PizzaioloDash-arm64.apk">Scarica arm64 (APK)</a>
-        <a class="btn" href="https://github.com/kml-converter/PizzaioloDash/releases/download/latest/PizzaioloDash-arm32.apk">Scarica arm32 (APK)</a>
-        <a class="btn" href="https://github.com/kml-converter/PizzaioloDash/releases/download/latest/PizzaioloDash-universal.apk">Scarica Universal (APK)</a>
+    <!-- Blocchi descrittivi opzionali (da info.json) -->
+    <div id="features-grid" class="features-grid"></div>
+    <div id="blocks-card" class="blocks-card">
+      <h2 id="blocks-title"></h2>
+      <div id="blocks-list" class="blocks-list"></div>
     </div>
+
+    <!-- Media automatici (video + 3 screenshot) -->
+    <div id="media-card" class="media-card">
+      <div class="media-title">🎬 Anteprima del progetto</div>
+      <div id="video-wrap" class="video-wrap"></div>
+      <div id="screens-grid" class="screens-grid"></div>
+    </div>
+
+    <div id="guide" class="guide"></div>
+
+    <footer>
+      <a class="brand" href="https://github.com/ingalflab" target="_blank" rel="noopener" title="Visita AlfLab su GitHub">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="40" height="40" role="img" aria-label="AlfLab" style="flex-shrink:0;">
+          <circle cx="60" cy="60" r="54" fill="#ffffff" stroke="#6e56ff" stroke-width="8"/>
+          <g fill="none" stroke="#ff2e55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M 28 48 L 20 60 L 28 72"/>
+            <path d="M 92 48 L 100 60 L 92 72"/>
+          </g>
+          <g fill="none" stroke="#ff2e55" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M 37 79 L 47 41 L 57 79"/>
+            <path d="M 40.5 66 L 53.5 66"/>
+            <path d="M 66 41 L 66 79 L 83 79"/>
+          </g>
+        </svg>
+        <div class="brand-text">
+          <span class="brand-name">AlfLab</span>
+          <span class="brand-slogan">L’idea che mancava.</span>
+        </div>
+      </a>
+
+      <div class="footer-right">
+        <span>&copy; 2026 AlfLab</span>
+      </div>
+    </footer>
   </div>
+
+  <div id="lightbox" class="lightbox" aria-hidden="true">
+    <img id="lightbox-img" src="" alt="Anteprima ingrandita">
+  </div>
+
+  <script>
+    let owner = "ingalflab";
+    let repo = "Ars-Imperandi";
+    let projectName = "ARS-IMPERANDI";
+
+    function applyRepoLinks() {
+      const baseRepoUrl = `https://github.com/${owner}/${repo}`;
+      const srcLink = document.getElementById("src-link");
+      const relLink = document.getElementById("rel-link");
+      const issLink = document.getElementById("iss-link");
+      if (srcLink) srcLink.href = baseRepoUrl;
+      if (relLink) relLink.href = `${baseRepoUrl}/releases`;
+      if (issLink) issLink.href = `${baseRepoUrl}/issues`;
+    }
+
+    function setFavicon(src) {
+      if (!src) return;
+      const fav = document.getElementById("favicon");
+      if (!fav) return;
+      const lower = src.toLowerCase();
+      if (lower.endsWith(".svg")) fav.type = "image/svg+xml";
+      else if (lower.endsWith(".ico")) fav.type = "image/x-icon";
+      else if (lower.endsWith(".webp")) fav.type = "image/webp";
+      else if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) fav.type = "image/jpeg";
+      else fav.type = "image/png";
+      fav.href = `${src}?v=${Date.now()}`;
+    }
+
+    function tryImages(candidates) {
+      return new Promise(resolve => {
+        let i = 0;
+        function next() {
+          if (i >= candidates.length) return resolve(null);
+          const src = candidates[i++];
+          const img = new Image();
+          img.onload = () => resolve(src);
+          img.onerror = next;
+          img.src = src;
+        }
+        next();
+      });
+    }
+
+    function tryVideos(candidates) {
+      return new Promise(resolve => {
+        let i = 0;
+        function next() {
+          if (i >= candidates.length) return resolve(null);
+          const src = candidates[i++];
+          const vid = document.createElement("video");
+          vid.preload = "metadata";
+          vid.onloadedmetadata = () => {
+            vid.onloadedmetadata = null;
+            vid.onerror = null;
+            vid.removeAttribute("src");
+            vid.load();
+            resolve(src);
+          };
+          vid.onerror = () => {
+            vid.onloadedmetadata = null;
+            vid.onerror = null;
+            next();
+          };
+          vid.src = src;
+          vid.load();
+        }
+        next();
+      });
+    }
+
+    // --- 1. SFONDO E ICONA APP AUTOMATICI ---
+    tryImages(["sfondo.png", "sfondo.jpg", "sfondo.webp"]).then(bgSrc => {
+      if (bgSrc) {
+        document.body.style.background = `linear-gradient(rgba(13, 17, 23, 0.45), rgba(13, 17, 23, 0.72)), url('${bgSrc}') center / cover fixed no-repeat`;
+      }
+    });
+
+    tryImages(["icona.png", "Icona.png", "icon.png", "logo.png", "icon.svg"]).then(iconSrc => {
+      if (iconSrc) {
+        const iconEl = document.getElementById("app-icon");
+        iconEl.src = iconSrc;
+        iconEl.style.display = "block";
+        setFavicon(iconSrc);
+      }
+    });
+
+    // --- 2. BLOCCHI DESCRITTIVI ESTERNI (info.json) ---
+    const infoPromise = fetch("info.json?t=" + Date.now())
+      .then(r => { if (!r.ok) throw 0; return r.json(); })
+      .then(info => {
+        if (info.owner) owner = info.owner;
+        if (info.repo) repo = info.repo;
+        if (info.name || info.title) {
+          projectName = info.name || info.title;
+          const suffix = info.titleSuffix !== undefined ? info.titleSuffix : "AlfLab";
+          document.title = suffix ? `${projectName} | ${suffix}` : projectName;
+          const h1 = document.getElementById("hero-title");
+          h1.textContent = projectName;
+          document.getElementById("app-icon").alt = `Icona ${projectName}`;
+          document.getElementById("hero-banner").alt = projectName;
+        }
+        applyRepoLinks();
+
+        if (info.accent) {
+          document.documentElement.style.setProperty("--accent", info.accent);
+          document.documentElement.style.setProperty(
+            "--accent-dark",
+            info.accentDark || `color-mix(in srgb, ${info.accent} 72%, #000)`
+          );
+        }
+
+        if (info.icon) {
+          tryImages([info.icon]).then(src => {
+            if (src) {
+              const iconEl = document.getElementById("app-icon");
+              iconEl.src = src;
+              iconEl.style.display = "block";
+              setFavicon(src);
+            }
+          });
+        }
+
+        if (info.banner) {
+          tryImages([info.banner]).then(src => {
+            if (src) {
+              const b = document.getElementById("hero-banner");
+              b.src = src;
+              b.style.display = "block";
+              document.getElementById("hero-title").style.display = "none";
+            }
+          });
+        }
+
+        if (info.description) {
+          document.getElementById("hero-sub").textContent = info.description;
+        }
+
+        if (Array.isArray(info.badges) && info.badges.length > 0) {
+          document.getElementById("default-badge").remove();
+          const badgesBox = document.getElementById("badges");
+          info.badges.forEach(text => {
+            const span = document.createElement("span");
+            span.className = "badge";
+            span.textContent = text;
+            badgesBox.appendChild(span);
+          });
+        }
+
+        if (Array.isArray(info.features) && info.features.length > 0) {
+          const grid = document.getElementById("features-grid");
+          info.features.forEach(f => {
+            const box = document.createElement("div");
+            box.className = "box";
+
+            if (f.icon) {
+              const icon = document.createElement("div");
+              icon.className = "box-icon";
+              icon.textContent = f.icon;
+              box.appendChild(icon);
+            }
+            const h3 = document.createElement("h3");
+            h3.textContent = f.title || "";
+            const p = document.createElement("p");
+            p.textContent = f.text || "";
+
+            box.append(h3, p);
+            grid.appendChild(box);
+          });
+          grid.style.display = "grid";
+        }
+
+        if (Array.isArray(info.blocks) && info.blocks.length > 0) {
+          const card = document.getElementById("blocks-card");
+          const titleEl = document.getElementById("blocks-title");
+          const list = document.getElementById("blocks-list");
+
+          if (info.blocksTitle) {
+            titleEl.textContent = info.blocksTitle;
+          } else {
+            titleEl.style.display = "none";
+          }
+
+          info.blocks.forEach(b => {
+            const item = document.createElement("div");
+            item.className = "block-item";
+            const strong = document.createElement("strong");
+            strong.textContent = b.title || "";
+            const span = document.createElement("span");
+            span.textContent = b.text || "";
+            item.append(strong, span);
+            list.appendChild(item);
+          });
+          card.style.display = "block";
+        }
+      })
+      .catch(() => {
+        applyRepoLinks();
+      });
+
+    // --- 3. MEDIA AUTOMATICI (1 video + 3 screenshot) ---
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightbox-img");
+    lightbox.addEventListener("click", () => lightbox.classList.remove("open"));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") lightbox.classList.remove("open");
+    });
+
+    Promise.all([
+      infoPromise,
+      tryVideos(["video.mp4", "demo.mp4", "video.webm"]),
+      tryImages(["screen1.jpg", "screen1.png", "screen1.webp"]),
+      tryImages(["screen2.jpg", "screen2.png", "screen2.webp"]),
+      tryImages(["screen3.jpg", "screen3.png", "screen3.webp"])
+    ]).then(([, videoSrc, ...screenSrcs]) => {
+      const validScreens = screenSrcs.filter(Boolean);
+      if (!videoSrc && validScreens.length === 0) return;
+
+      document.getElementById("media-card").style.display = "block";
+
+      if (videoSrc) {
+        const vWrap = document.getElementById("video-wrap");
+        const video = document.createElement("video");
+        video.src = videoSrc;
+        video.controls = true;
+        video.playsInline = true;
+        video.preload = "metadata";
+        vWrap.appendChild(video);
+        vWrap.style.display = "block";
+      }
+
+      if (validScreens.length > 0) {
+        const sGrid = document.getElementById("screens-grid");
+        validScreens.forEach((src, idx) => {
+          const item = document.createElement("div");
+          item.className = "scr-item";
+          const img = document.createElement("img");
+          img.src = src;
+          img.alt = `Schermata ${idx + 1} di ${projectName}`;
+          img.loading = "lazy";
+          item.addEventListener("click", () => {
+            lightboxImg.src = src;
+            lightbox.classList.add("open");
+          });
+          item.appendChild(img);
+          sGrid.appendChild(item);
+        });
+        sGrid.style.display = "grid";
+      }
+    });
+
+    // --- 4. DOWNLOAD RELEASE ---
+    function detectVisitorOS() {
+      const ua = navigator.userAgent.toLowerCase();
+      if (ua.includes("android")) return "android";
+      if (ua.includes("win")) return "windows";
+      if (ua.includes("mac")) return "mac";
+      if (ua.includes("linux")) return "linux";
+      return "other";
+    }
+
+    function classifyAsset(name) {
+      const n = name.toLowerCase();
+      if (n.endsWith(".apk") || n.endsWith(".aab")) return { os: "android", icon: "🤖", label: "Android" };
+      if (n.endsWith(".exe") || n.endsWith(".msi")) return { os: "windows", icon: "🪟", label: "Windows" };
+      if (n.endsWith(".dmg") || n.endsWith(".pkg")) return { os: "mac", icon: "🍎", label: "macOS" };
+      if (n.endsWith(".appimage") || n.endsWith(".deb") || n.endsWith(".rpm")) return { os: "linux", icon: "🐧", label: "Linux" };
+      return { os: "other", icon: "📦", label: "Archivio / Altri sistemi" };
+    }
+
+    function formatSize(bytes) {
+      if (!bytes) return "";
+      if (bytes >= 1048576) return (bytes / 1048576).toFixed(1) + " MB";
+      return Math.max(1, Math.round(bytes / 1024)) + " KB";
+    }
+
+    function createDownloadButton(item, isPrimary) {
+      const a = document.createElement("a");
+      a.className = isPrimary ? "btn" : "btn sec";
+      a.href = item.url;
+
+      const title = document.createElement("span");
+      title.className = "btn-title";
+
+      if (isPrimary) {
+        title.innerHTML = `<svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg><span>Scarica ${item.name}</span>`;
+      } else {
+        title.textContent = `${item.info.icon} ${item.name}`;
+      }
+
+      const sub = document.createElement("small");
+      const sizePart = item.sizeLabel ? ` • ${item.sizeLabel}` : "";
+      sub.textContent = isPrimary ? `Consigliato • ${item.info.label}${sizePart}` : `${item.info.label}${sizePart}`;
+
+      a.append(title, sub);
+      return a;
+    }
+
+    function showGuide(assets) {
+      const names = assets.map(a => a.name.toLowerCase());
+      const guide = document.getElementById("guide");
+      const hints = [];
+      if (names.some(n => n.endsWith(".apk"))) {
+        hints.push("<strong>🛡️ Android:</strong> All'apertura del file <em>.apk</em>, consenti l'installazione da <em>\"Origini sconosciute\"</em> o seleziona <strong>Installa comunque</strong> su Play Protect.");
+      }
+      if (names.some(n => n.endsWith(".exe") || n.endsWith(".msi"))) {
+        hints.push("<strong>🛡️ Windows:</strong> Se appare l'avviso di SmartScreen, clicca su <em>\"Ulteriori informazioni\"</em> e poi su <strong>Esegui comunque</strong>.");
+      }
+      if (names.some(n => n.endsWith(".dmg"))) {
+        hints.push("<strong>🛡️ macOS:</strong> Se Gatekeeper blocca l'app, fai clic destro sull'icona e scegli <strong>Apri</strong>.");
+      }
+      if (hints.length) {
+        guide.innerHTML = hints.join("<br><br>");
+        guide.style.display = "block";
+      }
+    }
+
+    function renderRelease(tag, dateText, htmlUrl, assets) {
+      document.getElementById("vb").textContent = `✨ ${tag}`;
+      document.getElementById("mt").textContent = `Rilasciato il ${dateText} • Build ${tag}`;
+      if (htmlUrl) document.getElementById("rel-link").href = htmlUrl;
+
+      const box = document.getElementById("downloads");
+      box.innerHTML = "";
+
+      if (!assets || assets.length === 0) {
+        const fallback = document.createElement("a");
+        fallback.className = "btn";
+        fallback.href = `https://github.com/${owner}/${repo}/releases`;
+        fallback.textContent = "Vedi release su GitHub →";
+        box.appendChild(fallback);
+        return;
+      }
+
+      const visitorOS = detectVisitorOS();
+      const enriched = assets.map(a => ({ ...a, info: classifyAsset(a.name) }));
+
+      const labels = [...new Set(enriched.map(a => a.info.icon + " " + a.info.label))];
+      document.getElementById("os-badge").textContent = labels.slice(0, 2).join(" • ");
+
+      let primaryIdx = enriched.findIndex(a => a.info.os === visitorOS && !a.name.toLowerCase().includes("32"));
+      if (primaryIdx === -1) primaryIdx = enriched.findIndex(a => a.info.os === visitorOS);
+      if (primaryIdx === -1) primaryIdx = 0;
+
+      const primary = enriched[primaryIdx];
+      const others = enriched.filter((_, i) => i !== primaryIdx);
+
+      box.appendChild(createDownloadButton(primary, true));
+
+      if (others.length > 0) {
+        const row = document.createElement("div");
+        row.className = "dl-row";
+        others.forEach(item => row.appendChild(createDownloadButton(item, false)));
+        box.appendChild(row);
+      }
+
+      showGuide(assets);
+    }
+
+    const readyForReleases = infoPromise.catch(() => {});
+
+    readyForReleases.then(() => {
+      fetch("latest.json?t=" + Date.now())
+        .then(r => { if (!r.ok) throw 0; return r.json(); })
+        .then(d => {
+          const list = [];
+          const base = `https://github.com/${owner}/${repo}/releases/download/${d.tag}`;
+          const mkUrl = (u, f) => (u && u.includes("/releases/download/")) ? u : `${base}/${f}`;
+          if (d.arm64) list.push({ name: d.arm64.file, url: mkUrl(d.arm64.url, d.arm64.file), sizeLabel: d.arm64.size });
+          if (d.arm32) list.push({ name: d.arm32.file, url: mkUrl(d.arm32.url, d.arm32.file), sizeLabel: d.arm32.size });
+          if (d.file)  list.push({ name: d.file, url: mkUrl(d.url, d.file), sizeLabel: d.size });
+          if (!list.length) throw 0;
+          renderRelease(d.tag, d.date, null, list);
+        })
+        .catch(() => {
+          fetch(`https://api.github.com/repos/${owner}/${repo}/releases/latest`)
+            .then(r => { if (!r.ok) throw 0; return r.json(); })
+            .then(rel => {
+              const dateText = new Date(rel.published_at).toLocaleDateString("it-IT", {
+                day: "numeric", month: "short", year: "numeric"
+              });
+              const assets = (rel.assets || []).map(a => ({
+                name: a.name,
+                url: a.browser_download_url,
+                sizeLabel: formatSize(a.size)
+              }));
+              renderRelease(rel.tag_name, dateText, rel.html_url, assets);
+            })
+            .catch(() => {
+              document.getElementById("vb").textContent = "📦 Release su GitHub";
+              document.getElementById("mt").textContent = "Impossibile recuperare automaticamente i pacchetti.";
+              const box = document.getElementById("downloads");
+              box.innerHTML = "";
+              const fallback = document.createElement("a");
+              fallback.className = "btn";
+              fallback.href = `https://github.com/${owner}/${repo}/releases`;
+              fallback.textContent = "Vai alle Release su GitHub →";
+              box.appendChild(fallback);
+            });
+        });
+    });
+  </script>
 </body>
 </html>
