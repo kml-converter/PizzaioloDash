@@ -1,13 +1,13 @@
 {
-  "name": "PURPETTELLA",
+  "name": "PizzaioloDash",
   "owner": "ingalflab",
-  "repo": "Purpettella",
+  "repo": "PizzaioloDash",
   "titleSuffix": "AlfLab",
   "accent": "#38bdf8",
   "accentDark": "#0284c7",
   "icon": "icona.png",
   "banner": "titolo.png",
-  "description": "Descrizione di Purpettella e delle sue funzionalità principali.",
+  "description": "Descrizione di PizzaioloDash e delle sue funzionalità principali.",
   "badges": [
     "App Mobile",
     "Android 7.0+"
